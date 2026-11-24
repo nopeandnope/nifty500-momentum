@@ -1,0 +1,6 @@
+variant,start,end,months,CAGR,vol,sharpe,max_dd,beta,alpha_ann,tracking_err,info_ratio,hit_rate_vs_bench
+top 200 by liquidity,2011-02,2026-11,190,19.2%,23.3%,0.61,-33.0%,0.93,7.1%,11.4%,0.56,54.2%
+  equal-weight top 200,2011-02,2026-11,190,12.3%,22.0%,0.35,-44.9%,,,,,
+top 500 by liquidity,2011-02,2026-11,190,28.2%,28.3%,0.81,-48.7%,1.05,13.1%,14.2%,0.9,64.2%
+  equal-weight top 500,2011-02,2026-11,190,14.4%,23.3%,0.43,-53.1%,,,,,
+"top 500, best 1% of stock-months capped at +51%",2011-02,2026-11,190,25.7%,27.8%,0.75,-50.8%,1.04,10.9%,13.8%,0.78,63.7%

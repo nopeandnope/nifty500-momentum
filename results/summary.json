@@ -1,0 +1,62 @@
+{
+  "data_quality": {
+    "tickers_requested": 496,
+    "tickers_with_data": 2642,
+    "bad_ticks_removed": 99,
+    "tickers_with_bad_ticks": 16,
+    "first_date": "2010-01-04",
+    "last_date": "2026-11-23",
+    "tickers_with_history_from_2011": 1032
+  },
+  "universe_size_check": 500,
+  "months": 190,
+  "period": [
+    "2011-02-28",
+    "2026-11-30"
+  ],
+  "avg_holdings": 30.0,
+  "annual_turnover_one_way": 7.89,
+  "cost_drag_cagr": 0.0256,
+  "naive_minus_pit_momentum_cagr": 0.1477,
+  "pit_ew_gross_minus_index_cagr": 0.0369,
+  "naive_ew_minus_index_cagr": 0.1164,
+  "is_oos_rank_corr": 0.62,
+  "variants_beating_ew_oos": "24/24",
+  "walk_forward": {
+    "start": "2015-01",
+    "end": "2026-11",
+    "months": 143,
+    "CAGR": "24.2%",
+    "vol": "29.2%",
+    "sharpe": 0.68,
+    "max_dd": "-47.1%",
+    "beta": 1.11,
+    "alpha_ann": "9.2%",
+    "tracking_err": "14.7%",
+    "info_ratio": 0.67,
+    "hit_rate_vs_bench": "58.7%"
+  },
+  "fixed_12_1_same_window": {
+    "start": "2015-01",
+    "end": "2026-11",
+    "months": 143,
+    "CAGR": "25.8%",
+    "vol": "29.7%",
+    "sharpe": 0.72,
+    "max_dd": "-48.7%",
+    "beta": 1.14,
+    "alpha_ann": "10.4%",
+    "tracking_err": "14.5%",
+    "info_ratio": 0.78,
+    "hit_rate_vs_bench": "61.5%"
+  },
+  "ew_same_window": {
+    "start": "2015-01",
+    "end": "2026-11",
+    "months": 143,
+    "CAGR": "14.5%",
+    "vol": "22.8%",
+    "sharpe": 0.44,
+    "max_dd": "-53.1%"
+  }
+}
