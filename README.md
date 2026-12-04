@@ -68,6 +68,16 @@ Sharpe uses a constant 6.5% risk-free rate. Against the equal-weight universe th
 - **One factor, long-only.** No risk management, volatility scaling or crash protection. The drawdowns show why a real implementation would need them.
 - November 2026 is a partial month (to the 23rd).
 
+## Data sources
+
+| File | What it is | Source |
+|---|---|---|
+| `data/EQUITY_L.csv` | All equities currently listed on NSE (symbol, name, series, listing date, ISIN). Defines the broad pool for the point-in-time universe. | National Stock Exchange of India, [nsearchives.nseindia.com/content/equities/EQUITY_L.csv](https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv) |
+| `data/ind_nifty500list.csv` | Current NIFTY 500 constituents. Used only for the naive (survivorship-biased) comparison. | NSE Indices Ltd, [niftyindices.com/IndexConstituent/ind_nifty500list.csv](https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv) |
+| Daily prices and volumes (not in the repo) | Split- and dividend-adjusted closes and volumes for every symbol above, plus the NIFTY 500 (`^CRSLDX`) and NIFTY 50 (`^NSEI`) price indices. Downloaded by `src/run.py` and cached as `data/*.parquet`. | Yahoo Finance via [yfinance](https://github.com/ranaroussi/yfinance) |
+
+Both NSE files were downloaded on 24 Nov 2026 and are included unchanged so the study can be re-run; they are public reference lists and remain the property of NSE and NSE Indices Ltd. The price data is not redistributed here because of Yahoo's terms; `src/run.py` fetches it on first run. Benchmark figures quoted from NSE's [momentum strategy white paper (2026)](https://www.niftyindices.com/docs/default-source/indices/nifty200-momentum-30/momentum-strategy-whitepaper_2026.pdf) are total-return index values to 27 Feb 2026.
+
 ## Run it
 
 ```bash
