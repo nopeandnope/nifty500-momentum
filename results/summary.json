@@ -1,6 +1,6 @@
 {
   "data_quality": {
-    "tickers_requested": 496,
+    "tickers_requested": 2643,
     "tickers_with_data": 2642,
     "bad_ticks_removed": 99,
     "tickers_with_bad_ticks": 16,
@@ -15,7 +15,7 @@
     "2026-11-30"
   ],
   "avg_holdings": 30.0,
-  "annual_turnover_one_way": 7.89,
+  "annual_turnover_two_way": 7.89,
   "cost_drag_cagr": 0.0256,
   "naive_minus_pit_momentum_cagr": 0.1477,
   "pit_ew_gross_minus_index_cagr": 0.0369,

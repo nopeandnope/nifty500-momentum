@@ -24,7 +24,7 @@ from backtest import (  # noqa: E402
     stats,
     walk_forward,
 )
-from data import clean, download, download_broad  # noqa: E402
+from data import clean, download, download_broad, load_all_nse, load_universe  # noqa: E402
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 warnings.filterwarnings("ignore", category=RuntimeWarning)
@@ -53,11 +53,11 @@ def yearly(r: pd.Series) -> pd.Series:
 def main() -> None:
     # ---- data
     close_raw, volume = download_broad()
-    close, dq = clean(close_raw)
+    close, dq = clean(close_raw, requested=len(load_all_nse()))
     volume = volume.reindex_like(close)
     universe = liquid_universe(close, volume, size=500)
     naive_raw, bench_daily = download()
-    naive, _ = clean(naive_raw)
+    naive, _ = clean(naive_raw, requested=len(load_universe()))
     bench_m = bench_daily.resample("M").last().pct_change()
 
     # ---- headline: point-in-time universe
@@ -209,7 +209,7 @@ def main() -> None:
         "months": len(idx),
         "period": [str(idx[0].date()), str(idx[-1].date())],
         "avg_holdings": float(holdings[holdings > 0].mean()),
-        "annual_turnover_one_way": round(turnover_annual, 2),
+        "annual_turnover_two_way": round(turnover_annual, 2),  # buys plus sells
         "cost_drag_cagr": round(cost_drag, 4),
         "naive_minus_pit_momentum_cagr": round(
             stats(mom_naive["net"])["CAGR"] - stats(mom["net"].reindex(mom_naive.index).dropna())["CAGR"], 4

@@ -72,8 +72,10 @@ def download_broad(refresh: bool = False, batch: int = 200) -> tuple[pd.DataFram
     return close, vol
 
 
-def clean(prices: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Remove single-day spikes that fully reverse, and report what was changed."""
+def clean(prices: pd.DataFrame, requested: int) -> tuple[pd.DataFrame, dict]:
+    """Remove single-day spikes that fully reverse, and report what was changed.
+
+    `requested` is the number of tickers asked of Yahoo for this price frame."""
     px = prices.copy()
     rets = px.pct_change(fill_method=None)
     nxt = rets.shift(-1)
@@ -83,7 +85,7 @@ def clean(prices: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     px = px.mask(bad).ffill(limit=1)
 
     report = {
-        "tickers_requested": len(load_universe()),
+        "tickers_requested": requested,
         "tickers_with_data": prices.shape[1],
         "bad_ticks_removed": int(bad.values.sum()),
         "tickers_with_bad_ticks": int(bad.any().sum()),
@@ -96,7 +98,7 @@ def clean(prices: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 if __name__ == "__main__":
     p, b = download(refresh=True)
-    _, rep = clean(p)
+    _, rep = clean(p, requested=len(load_universe()))
     for k, v in rep.items():
         print(f"{k}: {v}")
     print(b.tail(2))
