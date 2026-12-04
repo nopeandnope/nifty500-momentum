@@ -68,7 +68,8 @@ def equal_weight_universe(signal: pd.DataFrame) -> pd.DataFrame:
 def simulate(weights: pd.DataFrame, monthly: pd.DataFrame, cost_per_side: float) -> pd.DataFrame:
     """Weights set at month-end t earn returns over month t+1.
 
-    Returns a frame with gross return, cost, net return and one-way turnover per month.
+    Returns a frame with gross return, cost, net return and turnover per month
+    (sum of absolute weight changes, i.e. buys plus sells).
     """
     fwd_raw = monthly.pct_change(fill_method=None).shift(-1)
     has_next_month = fwd_raw.notna().any(axis=1)  # false for the final month-end
@@ -81,7 +82,7 @@ def simulate(weights: pd.DataFrame, monthly: pd.DataFrame, cost_per_side: float)
     drifted = drifted.div(drifted.sum(axis=1).replace(0, np.nan), axis=0).fillna(0.0)
     prev = drifted.shift(1).fillna(0.0)
     turnover = (w - prev).abs().sum(axis=1)
-    # First trade buys the whole book from cash: count it as one-way 100%.
+    # First trade buys the whole book from cash: turnover 100% (buys only).
     cost = turnover * cost_per_side
     # Cost is paid at month-end t, before the month-t+1 return.
     net = (1 - cost) * (1 + gross) - 1

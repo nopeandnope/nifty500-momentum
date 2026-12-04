@@ -1,4 +1,5 @@
-"""Download and clean daily prices for the current NIFTY 500 constituents.
+"""Download and clean daily prices: every NSE-listed equity (point-in-time universe)
+and, for comparison, the current NIFTY 500 constituents.
 
 Source: Yahoo Finance via yfinance (dividend- and split-adjusted closes).
 Universe: NSE's current NIFTY 500 list (data/ind_nifty500list.csv). Using today's

@@ -1,5 +1,9 @@
 # Does price momentum work in Indian equities once you remove the easy biases?
 
+[![tests](https://github.com/nopeandnope/nifty500-momentum/actions/workflows/tests.yml/badge.svg)](https://github.com/nopeandnope/nifty500-momentum/actions/workflows/tests.yml) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
+
+*Results as of 23 Nov 2026 (Yahoo Finance data).*
+
 A replication of the classic 12-1 cross-sectional momentum factor (Jegadeesh and Titman, 1993) on a NIFTY 500-like universe, February 2011 to November 2026. The aim was not to find the best backtest, but to find out how much of the headline number survives a point-in-time universe, transaction costs and out-of-sample testing.
 
 Built in Python with Claude Code as a coding assistant. All design choices, checks and conclusions are my own.
@@ -25,15 +29,15 @@ Sharpe uses a constant 6.5% risk-free rate. Against the equal-weight universe th
 
 2. **The result is in line with NSE's published momentum indices once the universe matches.** Restricted to the 200 most liquid stocks, the strategy returns 19.2% a year against 12.3% for its equal-weight universe. NSE's Nifty200 Momentum 30 returned 18.9% and the Nifty500 Momentum 50 returned 20.8% over the 15 years to Feb 2026, against 13.2% for the NIFTY 500 (total-return indices, from NSE's 2026 momentum white paper). The extra return in the 500-stock version comes from smaller, less liquid names, which is where costs, circuit limits and capacity bite hardest (see caveats).
 
-3. **The 12-month lookback is robust; shorter lookbacks are not.** I tested 24 variants (lookback 3/6/9/12 months, with and without skipping the latest month, 20/30/50 stocks). In-sample Sharpe (2011-2018) and out-of-sample Sharpe (2019-2026) have a rank correlation of 0.62. All 24 variants beat the equal-weight universe out of sample, and 12-month lookbacks took the top four places in-sample and the top five out of sample. 3-month momentum was worst and traded 14-17 times its book a year.
+3. **The 12-month lookback is robust; shorter lookbacks are not.** I tested 24 variants (lookback 3/6/9/12 months, with and without skipping the latest month, 20/30/50 stocks). In-sample Sharpe (2011-2018) and out-of-sample Sharpe (2019-2026) have a rank correlation of 0.62. All 24 variants beat the equal-weight universe out of sample, and 12-month lookbacks took the top four places in-sample and the top five out of sample. 3-month momentum was worst and traded 13-17 times its book a year (buys plus sells).
 
    ![In-sample vs out-of-sample](results/is_vs_oos.png)
 
-4. **Walk-forward selection added nothing over the textbook rule.** Re-choosing the best variant each January using only past data (2015-2026) gave 24.2% a year (Sharpe 0.68), against 25.8% (Sharpe 0.72) for simply holding 12-1 top 30 over the same years. The selection picked a 12-month lookback every year. On this evidence, tuning the parameters is not worth it.
+4. **Walk-forward selection added nothing over the textbook rule.** Re-choosing the best variant each January using only past data (2015-2026) gave 24.2% a year (Sharpe 0.68), against 25.8% (Sharpe 0.72) for simply holding 12-1 top 30 over the same years. The selection picked a 12-month lookback every year (always 12-0, with 20, 30 or 50 stocks). On this evidence, tuning the parameters is not worth it.
 
 5. **Skipping the latest month did not help in India.** In US data, skipping month t avoids short-term reversal. Here 12-0 slightly beat 12-1 in both periods (out-of-sample Sharpe 0.91 vs 0.84 for top 30). I would want to test this on more data before relying on it.
 
-6. **Costs matter but do not kill it.** One-way turnover is about 7.9 times the portfolio a year, so every 0.25% of cost per side removes about 2.5 points of CAGR:
+6. **Costs matter but do not kill it.** Turnover (buys plus sells) is about 7.9 times the portfolio a year, or about 3.9 times one-way, so every 0.25% of cost per side removes about 2.5 points of CAGR:
 
    | Cost per side | CAGR | Sharpe | Information ratio |
    |---|---|---|---|
@@ -42,18 +46,18 @@ Sharpe uses a constant 6.5% risk-free rate. Against the equal-weight universe th
    | 0.50% | 25.7% | 0.74 | 0.76 |
    | 1.00% | 20.8% | 0.59 | 0.48 |
 
-7. **It fails at sharp reversals, as momentum does everywhere.** The worst months against the equal-weight universe were May 2014 (election rally, -12.2 points), June 2020 (the post-COVID rebound in beaten-down stocks, -10.7), November 2016 (demonetisation, -9.7), November 2026 so far (-9.2) and February 2016 (-9.0). Calendar years 2016 (-21%) and 2018 (-21%) were the weak ones. The max drawdown (-48.7%, in the COVID crash) is no better than the market's.
+7. **It fails at sharp reversals, as momentum does everywhere.** The worst months against the equal-weight universe were May 2014 (election rally, -12.2 points), June 2020 (the post-COVID rebound in beaten-down stocks, -10.7), November 2016 (demonetisation, -9.7), November 2026 so far (-9.2) and February 2016 (-9.0). Calendar years 2016 (-21%) and 2018 (-21%) were the weak ones. The max drawdown (-48.7%, from April 2018 to the March 2020 COVID low) is much deeper than the index's (-30.0%) and only slightly better than the equal-weight universe's (-53.1%).
 
    ![Drawdowns](results/drawdown.png)
 
 ## Method
 
-- **Universe (point-in-time):** every equity currently listed on NSE (2,642 symbols with data). At each month-end, keep the 500 with the highest median daily traded value (close times volume) over the previous 126 trading days, using only data available on that date. A stock also needs 12 months of price history to get a signal.
+- **Universe (point-in-time):** every equity currently listed on NSE (2,642 symbols with data). At each month-end, keep the 500 with the highest median daily traded value (close times volume) over the previous 126 trading days (at least 63 days required), using only data available on that date. A stock also needs 12 months of price history to get a signal.
 - **Signal:** `mom(L, skip) = P[t - skip] / P[t - L] - 1` on month-end prices. Headline: L = 12, skip = 1.
 - **Portfolio:** top 30 by signal, equal weight, rebalanced at month-end close, held one month.
-- **Costs:** charged on actual turnover. Weights drift with returns during the month, so turnover is measured against the drifted portfolio, not last month's targets. 0.25% per side covers STT (0.1%), stamp duty, exchange and SEBI fees, GST and an allowance for slippage. Taxes are not modelled.
-- **Data:** Yahoo Finance daily closes, adjusted for splits and dividends. A data-quality gate removed 99 one-day spikes (a move of more than 40% that fully reverses the next day) across 16 stocks.
-- **Tests (`tests/`):** a look-ahead test scrambles all prices and volumes after a cutoff date and checks that no weight, universe member or return before the cutoff changes. Other tests check weights, eligibility and costs.
+- **Costs:** charged on actual turnover. Weights drift with returns during the month, so turnover is measured against the drifted portfolio, not last month's targets. Turnover is the sum of absolute weight changes (buys plus sells), and each side pays the cost. 0.25% per side covers STT (0.1%), stamp duty, exchange and SEBI fees, GST and an allowance for slippage. Taxes are not modelled.
+- **Data:** Yahoo Finance daily closes, adjusted for splits and dividends. A data-quality gate removed 99 one-day spikes (a move of more than 40% that fully reverses the next day) across 16 stocks. The filter looks one day ahead to confirm the reversal; none of the 99 removed ticks falls on a month-end, so no rebalance price is affected. A held stock with no next-month price would be credited 0%; this never happens in the headline run.
+- **Tests (`tests/`):** look-ahead tests scramble all prices (and, separately, all volumes) after a cutoff date and check that no weight, return or universe member before the cutoff changes. Other tests check weights, eligibility and costs.
 
 ## Caveats (what this does not prove)
 
@@ -67,7 +71,7 @@ Sharpe uses a constant 6.5% risk-free rate. Against the equal-weight universe th
 ## Run it
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt   # pinned versions, Python 3.11
 python src/run.py        # downloads data on first run (about 10 minutes), then writes results/
 python -m pytest tests   # look-ahead and accounting tests
 ```
@@ -79,3 +83,7 @@ Outputs in `results/`: `headline.csv`, `cost_sensitivity.csv`, `is_vs_oos_grid.c
 1. Compare against NSE's own methodology (volatility-adjusted 6- and 12-month momentum, semi-annual rebalance), to see how much the rebalance frequency costs or earns after costs.
 2. Add volatility scaling or a market-trend filter, and check whether it fixes the crash months without fitting to them.
 3. Combine momentum with a quality or low-volatility screen, since multi-factor portfolios are where factor PMS strategies actually operate.
+
+---
+
+Ashwin Chellissaryil Shaji - [LinkedIn](https://www.linkedin.com/in/ashwin-chellissaryil-shaji)

@@ -1,6 +1,6 @@
-pandas>=2.1
-numpy>=1.26
-yfinance>=0.2.65
-matplotlib>=3.8
-pyarrow>=14
-pytest>=8
+pandas==2.1.0
+numpy==1.26.4
+yfinance==0.2.65
+matplotlib==3.10.6
+pyarrow==21.0.0
+pytest==9.2.0
